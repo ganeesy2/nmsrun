@@ -27,14 +27,93 @@ h2{font-size:clamp(25px,4vh,34px);margin:2vh 0}
 #back{color:#c4e3ff;font-size:16px}
 @media(max-aspect-ratio:3/4){#title{top:19%}#picks{bottom:10%}.pick canvas{height:min(35vh,71vw)}}
 @media(max-height:500px){#title{top:4%}#logo{width:55vh}h1{margin:2vh 0;font-size:17px}header{top:8px;left:2%;right:2%}.box{padding:6px 9px}#picks{bottom:4%}.pick canvas{height:40vh}.pick{width:40vh}.pick .box{height:36px;font-size:16px}.pick:before{bottom:38px}#sound{height:36px;width:40px}}
+/* Menu panels retain the game's existing gold and blue pixel-art palette. */
+.screen-panel{display:grid;place-items:center;z-index:2;padding:72px 16px 18px;background:linear-gradient(#08142b44,#08142b80)}
+.screen-panel article{width:min(92vw,440px);padding:24px;max-height:100%;overflow:auto;box-shadow:0 6px #050e22,inset 0 2px #385786,0 12px 40px #030b1a99}
+.menu-logo{display:block;width:100%;max-width:320px;margin:0 auto 15px;filter:drop-shadow(0 3px #08142b)}
+.stack{display:grid;gap:14px}
+.stack .box{min-height:50px;width:100%;font-size:clamp(16px,4vw,20px)}
+.primary{background:#ffcb54;color:#271a11;border-color:#ffe69c;box-shadow:0 4px #ad5b20,inset 0 2px #fff0a5}
+button.primary:hover{color:#271a11;background:#ffdc75}
+.input-label{display:block;text-align:left;color:#c9e6ff;font-size:15px;margin-bottom:8px}
+#nicknameInput{width:100%;border:2px solid #6e9bd2;background:#091831;color:#fff;padding:13px;font:inherit;border-radius:8px;outline:none;user-select:text;touch-action:auto}
+#nicknameInput:focus{border-color:#ffdc75}
+#nicknameForm{margin-top:20px;text-align:left}
+#nicknameForm button{margin-top:15px;width:100%}
+.secondary{color:#c4e3ff;font-size:16px;padding:12px}
+#nicknameError,#statusText{font-size:14px;color:#c3d9ef;min-height:18px;line-height:1.35}
+#nicknameError{color:#ffb5a4;margin-top:8px}
+#currentNick{overflow-wrap:anywhere;color:#ffdc75;font-size:20px;margin:5px 0 18px}
+#chooseBack{position:absolute;top:auto;bottom:1%;left:50%;transform:translateX(-50%);z-index:3;font-size:14px;background:#102242b0;border-radius:7px;padding:7px 12px}
+#rankingScreen article{width:min(94vw,540px);display:flex;flex-direction:column;max-height:100%;overflow:hidden;gap:10px;padding:18px}
+#rankingScreen h2{margin:0 0 4px}
+#rankScroll{overflow:auto;min-height:0;overscroll-behavior:contain;touch-action:pan-y;scrollbar-color:#4c6c9c #102243;scrollbar-width:thin}
+#rankTable{width:100%;border-collapse:collapse;table-layout:fixed;text-align:left;font-size:16px}
+#rankTable th{font-size:13px;color:#9eb8d4;position:sticky;top:0;background:#112444;z-index:1}
+#rankTable th,#rankTable td{padding:10px 8px;border-bottom:1px solid #34517a}
+#rankTable tr:nth-child(even){background:#173052}
+#rankTable tr.mine{background:#365571;color:#ffdf83}
+#rankTable td:nth-child(2){overflow-wrap:anywhere}
+#rankTable td:first-child,#rankTable th:first-child{width:64px;text-align:center}
+#rankTable td:last-child,#rankTable th:last-child{width:82px;text-align:right;font-family:monospace}
+#rankStatus{font-size:14px;color:#c4d9f0}
+#finish article{position:relative;z-index:2}
+#finishActions{display:grid;gap:10px;margin-top:16px}
+#finish #again{margin:0}
+#finish #back{width:100%;min-height:44px;font-weight:bold}
+#record{font-size:15px;color:#c6dfff}
+#who{color:#b4d4fa;overflow-wrap:anywhere}
+#retryScore{font-size:14px;color:#ffdd85;padding:6px;margin:auto}
+#confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+#total.score-enter{animation:score-in .55s cubic-bezier(.15,1.35,.4,1) both}
+@keyframes score-in{0%{transform:scale(.3);opacity:0}100%{transform:scale(1);opacity:1}}
+@media(max-height:500px){
+ .screen-panel{padding:49px 12px 8px}.screen-panel article{padding:12px}
+ .menu-logo{width:40vh;margin-bottom:3px}.screen-panel h2{margin:4px 0;font-size:19px}
+ #nicknameForm{margin-top:5px}.stack{gap:7px}.stack .box{min-height:34px;padding:6px}
+ #currentNick{font-size:16px;margin:2px 0 6px}
+ #rankTable th,#rankTable td{padding:6px}
+ #finish article{max-height:96vh;padding:11px 20px}
+ #finishActions{margin-top:8px;gap:6px}#finish #back{min-height:32px}
+ #chooseBack{bottom:0;left:2%;transform:none}
+ #picks{bottom:7%}
+}
+@media(prefers-reduced-motion:reduce){#total.score-enter{animation:none}}
 </style>
 <canvas id="scene"></canvas><header><div class="box" title="Рекорд"><canvas id="cup" width="22" height="22"></canvas><span id="best">0</span></div><div hidden id="points" class="box"></div><button id="sound" class="box" aria-label="Звук"><canvas id="audioIcon" width="24" height="24"></canvas></button></header>
-<main id="menu"><div id="title"><canvas id="logo" width="109" height="19" aria-label="NMS RUN"></canvas><h1>Выбери своего персонажа</h1></div><div id="picks"><button class="pick"><canvas></canvas><span class="box">Денис</span></button><button class="pick"><canvas></canvas><span class="box">Володя</span></button></div></main>
+<main id="menu" hidden><div id="title"><canvas id="logo" width="109" height="19" aria-label="NMS RUN"></canvas><h1>Выбери своего персонажа</h1></div><div id="picks"><button class="pick"><canvas></canvas><span class="box">Денис</span></button><button class="pick"><canvas></canvas><span class="box">Володя</span></button></div><button id="chooseBack" type="button">В главное меню</button></main>
+<main id="nickScreen" class="screen-panel" hidden><article>
+ <canvas class="menu-logo" width="109" height="19" aria-label="NMS RUN"></canvas>
+ <h2>Введи никнейм</h2>
+ <form id="nicknameForm">
+  <label for="nicknameInput" class="input-label">Никнейм в таблице лидеров</label>
+  <input id="nicknameInput" type="text" placeholder="Например, Самвел" maxlength="24" autocomplete="nickname" enterkeyhint="go" required>
+  <div id="nicknameError" role="status"></div>
+  <button class="box primary" type="submit">Далее</button>
+ </form>
+ <button id="cancelNick" hidden class="secondary">Назад</button>
+</article></main>
+<main id="homeScreen" class="screen-panel" hidden><article>
+ <canvas class="menu-logo" width="109" height="19" aria-label="NMS RUN"></canvas>
+ <div id="currentNick"></div>
+ <div class="stack">
+  <button class="box primary" id="newGame">Новая игра</button>
+  <button class="box" id="leaderboard">Таблица лидеров</button>
+ </div>
+ <button id="changeNick" class="secondary">Сменить никнейм</button>
+</article></main>
+<main id="rankingScreen" class="screen-panel" hidden><article>
+ <h2>🏆 Таблица лидеров</h2>
+ <div id="rankStatus" role="status">Загрузка…</div>
+ <div id="rankScroll"><table id="rankTable" hidden><thead><tr><th>Место</th><th>Никнейм</th><th>Очки</th></tr></thead><tbody id="rankRows"></tbody></table></div>
+ <button id="reloadRank" class="box" hidden>Обновить</button>
+ <button id="rankBack" class="box">В главное меню</button>
+</article></main>
 <div hidden id="hint">Тап или пробел — прыжок</div>
-<main hidden id="finish"><article><div style="letter-spacing:3px;color:#ffda70">NMS RUN</div><h2 id="message"></h2><div id="who"></div><div id="total"></div><div id="record"></div><button class="box" id="again">Начать заново</button><button id="back">Выбрать персонажа</button></article></main>
+<main hidden id="finish"><canvas id="confetti"></canvas><article><div style="letter-spacing:3px;color:#ffda70">NMS RUN</div><h2 id="message"></h2><div id="who"></div><div id="total"></div><div id="record"></div><div id="statusText" role="status"></div><button id="retryScore" hidden>Повторить отправку</button><div id="finishActions"><button class="box" id="again">Начать заново</button><button class="box" id="back">В главное меню</button></div></article></main>
 <script>const $=s=>document.getElementById(s),ctx=e=>e.getContext('2d'),c=ctx($('scene')),city=new Image,heroes=new Image,buttons=[...document.querySelectorAll('.pick')];
 let W,H,F,S,state='menu',hero=0,best=0,score=0,muted=false,audio,frames=[],time=0,dist=0,jump=-1,next=0,objects=[],pop=[],last=0;
-try{best=+localStorage.nmsBest200||0;muted=localStorage.nmsMute==='true'}catch{}
+try{best=0;muted=localStorage.nmsMute==='true'}catch{}
 $('best').textContent=best;
 function rect(g,x,y,w,h,col){g.fillStyle=col;g.fillRect(Math.round(x),Math.round(y),w,h)}
 function icon(g,rows,pal,x=0,y=0,z=2){rows.forEach((s,j)=>[...s].forEach((a,i)=>{if(pal[a])rect(g,x+i*z,y+j*z,z,z,pal[a])}))}
@@ -128,20 +207,23 @@ for(const ev of ['pointerdown','touchend','keydown','click'])document.addEventLi
 },true)
 menuMusic()
 
-function count(){$('points').textContent=score+' / 200'}
-function start(i){unlock();hero=i;state='run';score=dist=time=0;jump=-1;deck=[];previous='bare';objects=[];lineAt(105,pick([2,3,4]));hazard(rnd(490,560));next=rnd(950,1050);pop=[];count();$('menu').hidden=$('finish').hidden=true;$('points').hidden=$('hint').hidden=false;document.activeElement?.blur();resize();last=performance.now();playSong();tone(520)}
+function count(){$('points').textContent=String(score)}
+function start(i){if(!nickname){showScreen('nick');return}++requestVersion;finalRun=null;confettiGeneration++;showScreen('run');unlock();hero=i;state='run';score=dist=time=0;jump=-1;deck=[];previous='bare';lastBag=-Infinity;objects=[];lineAt(105,pick([2,3,4]));hazard(rnd(490,560));next=rnd(950,1050);pop=[];count();$('menu').hidden=$('finish').hidden=true;$('points').hidden=$('hint').hidden=false;document.activeElement?.blur();resize();last=performance.now();playSong();tone(520)}
 function leap(){if(state==='run'&&jump<0){jump=0;tone(395,.16,'triangle');$('hint').hidden=true}}
 $('scene').onpointerdown=leap
 onkeydown=e=>{if(e.code==='Space'&&state==='run'&&document.activeElement!==$('sound')){e.preventDefault();if(!e.repeat)leap()}}
 $('sound').addEventListener('click',()=>$('sound').blur())
 $('again').onclick=()=>start(hero)
-$('back').onclick=()=>{state='menu';$('finish').hidden=true;$('menu').hidden=false;dist=0;resize();playSong()}
-function end(win){state='end';stopSong();best=Math.max(best,score);try{localStorage.nmsBest200=best}catch{}$('best').textContent=best;$('hint').hidden=$('points').hidden=true;$('finish').hidden=false;$('message').textContent=win?'Вы победили!':'Вы проиграли';$('who').textContent=hero?'Володя':'Денис';$('total').textContent=score+' / 200';$('total').style.fontSize='clamp(36px,min(8vh,13vw),65px)';$('record').textContent='Личный рекорд · '+best;tone(win?880:145,.55,'triangle');if(win)setTimeout(()=>tone(1175,.5),140)}
+$('back').onclick=()=>{++requestVersion;showScreen('home')}
+function end(){state='end';stopSong();best=Math.max(best,score);try{localStorage[bestKey()]=best}catch{}$('best').textContent=best;$('hint').hidden=$('points').hidden=true;$('finish').hidden=false;$('message').textContent='Вы проиграли';$('who').textContent=hero?'Володя':'Денис';$('total').textContent=String(score);$('total').style.fontSize='clamp(36px,min(8vh,13vw),65px)';$('record').textContent='Личный рекорд · '+best;tone(145,.55,'triangle');completedRun()}
 
-let deck=[],previous=''
-const speedNow=()=>238*(1+.1*Math.min(3,Math.floor(score/50)))
+let deck=[],previous='',lastBag=-Infinity
+const speedNow=()=>238*(1+.1*Math.min(8,Math.floor(score/30)))
 const rnd=(a,b)=>a+Math.random()*(b-a)
 const pick=a=>a[Math.floor(Math.random()*a.length)]
+function bonusAt(x,alternatives){if(x-lastBag>1800&&Math.random()<.18){lastBag=x;return 'bag'}return pick(alternatives)}
+// Allow for a speed step after objects are generated, before they are reached.
+const safeSpacing=()=>Math.min(238*1.8,speedNow()+23.8)*.96+24
 function hazard(x){
  const kind=pick(['tower','drone','bug','snow'])
  objects.push({x,kind,y:{tower:24,drone:32,bug:14,snow:12}[kind],bad:true})
@@ -160,23 +242,23 @@ function segment(){
  let x=next
  switch(type){
  case 'pair':
-  hazard(x);x+=rnd(337,377);hazard(x);break
+  hazard(x);x+=Math.max(rnd(337,377),safeSpacing());hazard(x);break
  case 'bare':hazard(x);break
  case 'arch':case 'free':{
   if(type==='arch')hazard(x)
   const n=pick([3,5]),top=rnd(125,149)
-  for(let i=-(n-1)/2;i<= (n-1)/2;i++)fruit(x+i*36,top-i*i*11,i===0?pick(['bag','gift','orange']):'orange')
+  for(let i=-(n-1)/2;i<= (n-1)/2;i++)fruit(x+i*36,top-i*i*11,i===0?bonusAt(x,['gift','orange']):'orange')
   break}
  case 'stash':
   x=lineAt(x-110,pick([5,6,7]))-110;break
  case 'trail':
   hazard(x);x=lineAt(x+165,pick([3,4,5]))-140;break
  case 'high':
-  hazard(x);fruit(x,148,pick(['bag','gift']));break
+  hazard(x);fruit(x,148,bonusAt(x,['gift']));break
  case 'single':
-  fruit(x,rnd(24,56),pick(['bag','gift']));break
+  fruit(x,rnd(24,56),bonusAt(x,['gift']));break
  }
- next=x+rnd(362,510)
+ next=x+Math.max(rnd(362,510),safeSpacing()+18)
 }
 
 function update(dt){
@@ -184,8 +266,8 @@ time+=dt;dist+=dt*speedNow();if(jump>=0){jump+=dt;if(jump>=.82)jump=-1}
 while(next<dist+W/S+300)segment()
 let h=height()
 for(let o of objects){let dx=Math.abs(o.x-dist);if(o.got)continue
-if(o.bad){if(dx<25&&h<({tower:46,drone:43,snow:23,bug:26}[o.kind]))return end(false)}
-else if(dx<23&&o.y>=h-6&&o.y<=h+68){o.got=true;score++;count();tone(760+score%4*95,.18);pop.push({x:o.x,y:o.y,born:time,msg:o.kind==='bag'?'ТРИ ОКЛАДА!  +1':'+1'});if(score===200)return end(true)}}
+if(o.bad){if(dx<25&&h<({tower:46,drone:43,snow:23,bug:26}[o.kind]))return end()}
+else if(dx<23&&o.y>=h-6&&o.y<=h+68){o.got=true;score+=o.kind==='bag'?3:1;count();tone(760+score%4*95,.18);pop.push({x:o.x,y:o.y,born:time,msg:o.kind==='bag'?'ТРИ ОКЛАДА!  +3':'+1'})}}
 objects=objects.filter(o=>!o.got&&o.x>dist-W/S);pop=pop.filter(p=>time-p.born<.57)}
 function height(){let a=jump/.82;return jump<0?0:4*108*a*(1-a)}
 function runCycle(){
@@ -225,4 +307,110 @@ if(jump<0)runCycle();else c.drawImage(a,-sw/2,-sh-h,sw,sh)
 for(let p of pop){c.font='bold 14px Arial';c.textAlign='center';c.lineWidth=3;c.strokeStyle='#13224a';c.fillStyle='#ffdc64';let y=-p.y-17-(time-p.born)*58;c.strokeText(p.msg,0,y);c.fillText(p.msg,0,y)}
 c.restore()}
 function loop(t){let dt=Math.max(0,Math.min((t-last)/1000,.05));last=t;if(state==='run')update(dt);landscape(t/1000);if(state!=='menu')draw();requestAnimationFrame(loop)}
+
+const BASE='https://vdqnyvmapaglzzkjgbsi.supabase.co/rest/v1'
+const KEY='sb_publishable__dXD3GsR_EpBAasOvj9IQA_AujjQXQN'
+let nickname='',editingNick=false,finalRun=null,requestVersion=0,rankVersion=0
+try{nickname=String(localStorage.nmsNickname||'').trim().slice(0,24)}catch{}
+const screens={nick:'nickScreen',home:'homeScreen',choose:'menu',ranking:'rankingScreen',end:'finish'}
+for(const el of document.querySelectorAll('.menu-logo'))ctx(el).drawImage($('logo'),0,0)
+function showScreen(name){
+ for(const [key,id] of Object.entries(screens))$(id).hidden=key!==name
+ state=name==='end'?'end':name==='run'?'run':'menu'
+ $('points').hidden=name!=='run'
+ $('hint').hidden=true
+ if(name==='home')$('currentNick').textContent=nickname
+ if(name==='nick'){$('nicknameInput').value=nickname;$('nicknameError').textContent='';$('cancelNick').hidden=!editingNick}
+ if(name!=='end'&&name!=='run'){dist=0;resize();playSong()}
+}
+$('nicknameForm').onsubmit=e=>{
+ e.preventDefault()
+ let value=$('nicknameInput').value.trim()
+ if(!value||value.length>24||/[\u0000-\u001f\u007f]/.test(value)){$('nicknameError').textContent='Введи никнейм от 1 до 24 символов';return}
+ nickname=value;try{localStorage.nmsNickname=nickname}catch{}
+ loadPersonalBest();
+ document.activeElement?.blur();showScreen(editingNick?'home':'choose')
+}
+$('changeNick').onclick=()=>{editingNick=true;showScreen('nick')}
+$('cancelNick').onclick=()=>showScreen('home')
+$('newGame').onclick=()=>showScreen('choose')
+$('chooseBack').onclick=()=>showScreen('home')
+$('rankBack').onclick=()=>showScreen('home')
+$('leaderboard').onclick=()=>{showScreen('ranking');loadRanking()}
+$('reloadRank').onclick=loadRanking
+function api(path,method='GET',data){
+ const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),9000)
+ return fetch(BASE+path,{method,signal:controller.signal,headers:{apikey:KEY,'Content-Type':'application/json',Prefer:'return=minimal'},...(data?{body:JSON.stringify(data)}:{})}).then(async res=>{
+ if(!res.ok)throw Error('HTTP '+res.status)
+ return method==='GET'?res.json():null
+ }).finally(()=>clearTimeout(timeout))
+}
+function top20(){return api('/nms_leaderboard?select=place,nickname,score,player_key&order=place.asc&limit=20')}
+function myRow(rows,name){return rows.find(r=>r.player_key===name.toLowerCase())}
+function bestKey(){return 'nmsBestNick:'+nickname.toLowerCase()}
+function loadPersonalBest(){
+ best=0;try{best=Number(localStorage[bestKey()])||0}catch{}
+ $('best').textContent=best
+ const name=nickname
+ top20().then(rows=>{if(nickname!==name)return;const row=myRow(rows,name);if(row&&row.score>best){best=row.score;$('best').textContent=best;try{localStorage[bestKey()]=best}catch{}}}).catch(()=>{})
+}
+async function loadRanking(){
+ let v=++rankVersion
+ $('rankStatus').textContent='Загрузка…';$('rankTable').hidden=true;$('reloadRank').hidden=true
+ try{
+  const rows=await top20();if(v!==rankVersion)return
+  $('rankRows').replaceChildren()
+  for(let r of rows){
+   const tr=document.createElement('tr')
+   if(r.player_key===nickname.toLowerCase())tr.className='mine'
+   for(let val of [r.place<=3?['🥇','🥈','🥉'][r.place-1]:r.place,r.nickname,r.score]){
+    const cell=document.createElement('td');cell.textContent=String(val);tr.append(cell)
+   }
+   $('rankRows').append(tr)
+  }
+  $('rankTable').hidden=!rows.length;$('rankStatus').textContent=rows.length?'Топ-20 · лучшие результаты':'Пока нет результатов. Сыграй первым!'
+ }catch{if(v===rankVersion){$('rankStatus').textContent='Не удалось загрузить таблицу. Попробуй ещё раз.';$('reloadRank').hidden=false}}
+}
+async function submitScore(run,write=true){
+ let v=++requestVersion
+ $('statusText').textContent=write?'Сохраняем результат…':'Проверяем место…'
+ $('retryScore').hidden=true
+ try{
+  if(write){await api('/nms_scores','POST',{nickname:run.nickname,score:run.score,character:run.character});run.saved=true}
+  const rows=await top20();if(v!==requestVersion||finalRun!==run)return
+  const row=myRow(rows,run.nickname)
+  $('statusText').textContent=row?'Место в рейтинге: '+row.place+' · рекорд '+row.score:'Результат сохранён · вне топ-20'
+ }catch{
+  if(v!==requestVersion||finalRun!==run)return
+  $('statusText').textContent=run.saved?'Результат сохранён, рейтинг недоступен':'Не удалось сохранить результат'
+  $('retryScore').hidden=false
+ }
+}
+$('retryScore').onclick=()=>{if(finalRun)submitScore(finalRun,!finalRun.saved)}
+function completedRun(){
+ finalRun={nickname,score,character:hero?'volodya':'denis',saved:false}
+ showScreen('end');$('who').textContent=nickname+' · '+(hero?'Володя':'Денис')
+ $('total').classList.remove('score-enter');void $('total').offsetWidth;$('total').classList.add('score-enter')
+ confettiBurst();submitScore(finalRun)
+}
+let confettiGeneration=0
+function confettiBurst(){
+ let gen=++confettiGeneration,canvas=$('confetti'),g=ctx(canvas),r=Math.min(devicePixelRatio,2)
+ canvas.width=innerWidth*r;canvas.height=innerHeight*r;g.setTransform(r,0,0,r,0,0)
+ g.imageSmoothingEnabled=false
+ if(typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches)return
+ const w=innerWidth,h=innerHeight,born=performance.now(),colors=['#e4f6ff','#ffdc75','#ffcb54','#f96258','#40c894','#9bcaff']
+ let particles=Array.from({length:92},(_,i)=>({x:w*(i%2?.28:.72),y:h*.58,vx:(Math.random()-.5)*w*.72,vy:-180-Math.random()*260,color:colors[i%colors.length],s:3+Math.floor(Math.random()*5),delay:Math.random()*.16}))
+ function frame(now){
+  if(gen!==confettiGeneration||state!=='end'){g.clearRect(0,0,w,h);return}
+  let t=(now-born)/1000;g.clearRect(0,0,w,h)
+  for(const p of particles){let a=t-p.delay;if(a<0)continue;let x=p.x+p.vx*a,y=p.y+p.vy*a+180*a*a
+   g.globalAlpha=Math.max(0,Math.min(1,(2.3-a)*2));rect(g,x,y,p.s,p.s,p.color)
+   if(p.color==='#e4f6ff'){rect(g,x-p.s,y+p.s/3,p.s*3,p.s/3,p.color);rect(g,x+p.s/3,y-p.s,p.s/3,p.s*3,p.color)}
+  }
+  g.globalAlpha=1;if(t<2.5)requestAnimationFrame(frame);else g.clearRect(0,0,w,h)
+ }
+ requestAnimationFrame(frame)
+}
+showScreen('nick')
 </script></html>
